@@ -155,7 +155,13 @@ function renderAuth() {
     '<div class="card tight" style="margin-top:14px">' +
       '<div style="display:flex;gap:12px;align-items:flex-start"><div class="tile offer" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(201,242,76,.12);color:var(--lime)"><svg style="width:19px;height:19px"><use href="#i-bolt"/></svg></div>' +
       '<div><div style="font-weight:600;font-size:14px">إزاي فكة بتشتغل؟</div><div class="muted" style="margin-top:3px">مهام → نقاط → سحب على فودافون كاش. الفيديوهات والألعاب بتدّي تذاكر تستخدمها جوه التطبيق.</div></div></div>' +
-    '</div>';
+    '</div>' +
+    '<a class="card fade dlcard" href="https://barq-ci-agent.github.io/fakka/fakka.apk" download style="margin-top:14px">' +
+      '<div class="dlic"><svg style="width:20px;height:20px"><use href="#i-bolt"/></svg></div>' +
+      '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق فكة</div>' +
+      '<div class="muted">ثبّته على الموبايل وافتحه من غير متصفح</div></div>' +
+      '<span class="btn primary sm">حمّل التطبيق</span>' +
+    '</a>';
 
   $('aSwap').onclick = function () { authMode = reg ? 'login' : 'reg'; renderAuth(); };
   $('aGo').onclick = function () {
