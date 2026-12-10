@@ -127,6 +127,7 @@ function render() {
   if ($('topRefresh')) $('topRefresh').onclick = function () { loadMe(true); };
 
   if (S.route === 'auth' || !S.token) return renderAuth();
+  if (S.offline && !S.me) return renderOffline();
   if (!S.me) { $('view').innerHTML = '<div class="empty">لحظة…</div>'; return; }
   if (S.route === 'home') return renderHome();
   if (S.route === 'tasks') return renderTasks();
@@ -187,13 +188,19 @@ function renderAuth() {
 function loadMe(showToast) {
   if (!S.token) return Promise.resolve();
   return api('fk_me', { p_token: S.token }).then(function (r) {
-    S.me = r; render();
+    S.me = r; S.offline = false;
+    render();
     if (showToast) toast('اتحدّث');
   }).catch(function (e) {
     if (e.code === 'auth' || e.code === 'banned') {
       S.token = null; localStorage.removeItem('fk_tok'); S.me = null;
       toast(err(e)); render();
-    } else if (showToast) toast(err(e));
+      return;
+    }
+    try { localStorage.removeItem('fk_cache_me'); } catch (e3) {}
+    S.offline = true; S.me = null; render();
+    return;
+    if (showToast) toast(err(e));
   });
 }
 
@@ -468,11 +475,15 @@ function renderGames() {
       '<button class="gcard g2" id="gMatch"><div><div class="em">🃏</div><h4>لعبة الذاكرة</h4><p>لمّ الأزواج بأقل حركات</p></div><div class="go">العب <svg style="width:13px;height:13px"><use href="#i-arrow"/></svg></div></button>' +
       '<button class="gcard g4 wide" id="gXO"><div class="em">❌</div><div class="l"><h4>إكس أو — تحدي اليوم</h4><p>٣ جولات ضد البوت، كل جولة تكسبها تذاكر</p></div><div class="go">العب</div></button>' +
     '</div>' +
+    '<div class="sec-title"><span class="dot"></span>ألعاب من غير نت</div>' +
+    '<div class="games"><button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
+    '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button></div>' +
     '<div class="card tight" style="margin-top:14px"><div class="muted">كل الألعاب بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '.</div></div>';
   $('gWheel').onclick = openWheel;
   $('gQuiz').onclick = openQuiz;
   $('gMatch').onclick = openMatch;
   if ($('gXO')) $('gXO').onclick = openXO;
+  $('gGuess').onclick = openGuess; $('gMath').onclick = openMath2;
 }
 
 /* wheel */
@@ -640,6 +651,50 @@ function finishMatch() {
     window.__fkClose = closeSheet;
     loadMe(false);
   }).catch(function (e) { toast(err(e)); });
+}
+
+/* offline games (no tickets, no account data) */
+function renderOffline() {
+  $('view').innerHTML =
+    '<div class="offbar">مفيش نت دلوقتي. حسابك والمحفظة مش بيتحفظوا على الموبايل، فهتظهر أول ما النت يرجع. لحد ما يرجع العب ألعاب الأوفلاين (للتسلية، من غير تذاكر).</div>' +
+    '<div class="games"><button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>من ١ لـ ١٠٠</p></div></button>' +
+    '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>١٠ مسائل</p></div></button></div>' +
+    '<button class="btn primary wide" id="oRetry" style="margin-top:14px">جرّب النت تاني</button>';
+  $('gGuess').onclick = openGuess; $('gMath').onclick = openMath2;
+  $('oRetry').onclick = function () { S.offline = false; if (S.token) loadMe(true); else render(); };
+}
+function openGuess() {
+  var n = 1 + Math.floor(Math.random() * 100), tries = 0;
+  sheet('<div class="sheet-h"><h3>خمّن الرقم</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
+    '<div class="muted center" id="gHint">أنا مفكر في رقم من ١ لـ ١٠٠</div>' +
+    '<div class="field" style="margin-top:12px"><input id="gIn" inputmode="numeric" placeholder="رقمك"></div>' +
+    '<button class="btn primary wide" id="gOk">خمّن</button>');
+  window.__fkClose = closeSheet;
+  $('gOk').onclick = function () {
+    var v = Number($('gIn').value.replace(/[^\d]/g, '')); if (!v) return;
+    tries++;
+    $('gHint').textContent = v === n ? 'صح! ' + n + ' في ' + tries + ' محاولة 🎉' : (v < n ? 'أكبر من كده' : 'أصغر من كده');
+    $('gIn').value = '';
+    if (v === n) { $('gOk').textContent = 'تمام'; $('gOk').onclick = closeSheet; }
+  };
+}
+function openMath2() {
+  var q = 0, ok = 0, a, b, op, ans;
+  function next() {
+    if (q >= 10) {
+      sheet('<div class="sheet-h"><h3>خلصت</h3></div><div class="center" style="padding:10px"><div style="font-size:40px">🧮</div><div style="font-size:20px;font-weight:700">' + ok + ' من ١٠</div></div><button class="btn primary wide" id="mDone">تمام</button>');
+      $('mDone').onclick = closeSheet; return;
+    }
+    q++; a = 2 + Math.floor(Math.random() * 18); b = 2 + Math.floor(Math.random() * 12);
+    op = ['+', '-', '×'][Math.floor(Math.random() * 3)];
+    ans = op === '+' ? a + b : op === '-' ? a - b : a * b;
+    sheet('<div class="sheet-h"><h3>حساب سريع ' + q + '/١٠</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
+      '<div class="center" style="font-size:34px;font-weight:700;direction:ltr;margin:10px 0">' + a + ' ' + op + ' ' + b + '</div>' +
+      '<div class="field"><input id="mIn" inputmode="numeric" placeholder="الناتج"></div><button class="btn primary wide" id="mOk">التالي</button>');
+    window.__fkClose = closeSheet;
+    $('mOk').onclick = function () { if (Number($('mIn').value) === ans && $('mIn').value !== '') ok++; next(); };
+  }
+  next();
 }
 
 /* xo */
@@ -859,11 +914,39 @@ function inviteSheet() {
   };
 }
 
+/* ---------- app shell behaviour ---------- */
+var INAPP = /FakkaApp/i.test(navigator.userAgent);
+try { if (INAPP) document.documentElement.classList.add('inapp'); } catch (e) {}
+
+function offlineBanner() {
+  var v = $('view');
+  if (!v || v.querySelector('.offbar')) return;
+  var d = document.createElement('div');
+  d.className = 'offbar';
+  d.innerHTML = 'مفيش نت دلوقتي — بتشوف آخر بيانات محفوظة. جرّب تحديث أول ما النت يرجع.';
+  v.insertBefore(d, v.firstChild);
+}
+
+function swUpdate() {
+  if (!('serviceWorker' in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    try { reg.update(); } catch (e) {}
+    setInterval(function () { try { reg.update(); } catch (e) {} }, 15 * 60 * 1000);
+  }).catch(function () {});
+}
+
 /* ---------- boot ---------- */
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEvt = e; });
 
 function boot() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  swUpdate();
   if (!location.hash) location.hash = S.token ? '#/home' : '#/auth';
   if (S.token) {
     loadMe(false).then(function () { route(); maybeIntro(); });
