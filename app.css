@@ -138,6 +138,7 @@ input,select{font-family:inherit;font-size:inherit}
 .g1{background:linear-gradient(160deg,rgba(107,197,255,.14),rgba(21,26,34,.9))}
 .g2{background:linear-gradient(160deg,rgba(255,176,32,.14),rgba(21,26,34,.9))}
 .g3{background:linear-gradient(160deg,rgba(201,242,76,.14),rgba(21,26,34,.9))}
+.g4{background:linear-gradient(160deg,rgba(167,139,250,.16),rgba(21,26,34,.9))}
 
 /* ---------- wallet ---------- */
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -241,3 +242,17 @@ input,select{font-family:inherit;font-size:inherit}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--lime-d));border-radius:99px}
 .kv{display:flex;gap:8px;flex-wrap:wrap}
 .tag{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+
+/* ---------- intro + xo + amount chips ---------- */
+.intro-em{font-size:54px;line-height:1}
+.intro-t{font-size:21px;font-weight:700;margin-top:8px;letter-spacing:-.3px}
+.xogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.xocell{aspect-ratio:1;border-radius:16px;background:var(--card2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--txt);transition:.15s}
+.xocell.x{background:rgba(201,242,76,.12);border-color:rgba(201,242,76,.4);color:var(--lime)}
+.xocell.o{background:rgba(143,216,255,.12);border-color:rgba(143,216,255,.4);color:var(--sky)}
+.amt-chips{display:flex;gap:8px;margin:-2px 0 12px;flex-wrap:wrap}
+.amt-chip{font-size:11.5px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);color:var(--mut);font-family:inherit}
+.amt-chip:active{background:rgba(201,242,76,.14);color:var(--lime)}
+@media(max-width:380px){.intro-em{font-size:46px}.xocell{font-size:26px}}
