@@ -258,3 +258,19 @@ input,select{font-family:inherit;font-size:inherit}
 @media(max-width:380px){.intro-em{font-size:46px}.xocell{font-size:26px}}
 .card{overflow:hidden}
 #refInput{font-variant-numeric:tabular-nums;letter-spacing:.5px}
+
+/* ---------- wide screens ---------- */
+@media(min-width:900px){
+  .shell{max-width:760px;padding:24px 26px 140px}
+  .tabbar{max-width:740px}
+  .sheet{max-width:520px}
+  .hero{padding:24px}
+  .hero-num{font-size:50px}
+  .games{grid-template-columns:repeat(2,1fr)}
+  .xogrid{max-width:420px;margin-left:auto;margin-right:auto}
+  .quick{gap:12px}
+}
+@media(min-width:1200px){
+  .shell{max-width:880px}
+  .tabbar{max-width:860px}
+}
