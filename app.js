@@ -126,8 +126,8 @@ function render() {
     : '';
   if ($('topRefresh')) $('topRefresh').onclick = function () { loadMe(true); };
 
-  if (S.route === 'auth' || !S.token) return renderAuth();
   if ((S.offline && !S.me) || (!S.token && navigator.onLine === false)) return renderOffline();
+  if (S.route === 'auth' || !S.token) return renderAuth();
   if (!S.me) { $('view').innerHTML = '<div class="empty">لحظة…</div>'; return; }
   if (S.route === 'home') return renderHome();
   if (S.route === 'tasks') return renderTasks();
