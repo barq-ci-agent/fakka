@@ -286,3 +286,23 @@ input,select{font-family:inherit;font-size:inherit}
 .dlic{width:42px;height:42px;border-radius:14px;background:rgba(201,242,76,.14);color:var(--lime);
   display:grid;place-items:center;flex:0 0 auto}
 .dlcard .btn{flex:0 0 auto;white-space:nowrap}
+
+/* ---------- app-shell feel ---------- */
+.inapp .dlcard{display:none!important}
+.btn,.q,.gcard,.tabbar button,.amt-chip,.xocell,.mcard,.badge,.pill-stat,
+.hero-num,.hero-side,.sec-title,.offbar{-webkit-user-select:none;-moz-user-select:none;user-select:none;
+  -webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:auto;user-select:auto}
+html,body{overscroll-behavior-y:contain}
+body{background-color:#0A0D12}
+.offbar{background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.3);color:#FFD08A;
+  font-size:12px;line-height:1.7;padding:9px 12px;border-radius:14px;margin:0 0 12px}
+@supports(padding-top:env(safe-area-inset-top)){
+  .shell{padding-top:calc(env(safe-area-inset-top) + 14px)}
+  .tabbar{bottom:calc(env(safe-area-inset-bottom) + 14px)}
+}
+@media(min-width:900px){
+  @supports(padding-top:env(safe-area-inset-top)){
+    .shell{padding-top:calc(env(safe-area-inset-top) + 24px)}
+  }
+}
