@@ -1,8 +1,8 @@
 {
-  "versionCode": 20,
-  "versionName": "2.16",
-  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.16.apk",
-  "sha256": "1a7ea0d081f73087708d1f23f30e810310ed4abdf4bf3c54c4151d7198da7a1f",
-  "changelog": "قواعد الألعاب بقت مظبوطة: في لودو الستة بس اللي بتديك دور تاني وتلات ستات بتضيع الدور، وكمبيوتر أقوى في الضامة والمنقلة والسيجة، وإكس أو بيقفل اللعب صح، وأي لعبة بتفضل زي ما هي لو خرجت منها أو قفلت التطبيق ورجعت.",
-  "published": "2026-12-10T22:32:00+02:00"
+  "versionCode": 22,
+  "versionName": "2.18",
+  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.18.apk",
+  "sha256": "28ddf4284d576bebd8d85130080d06853d86ff7ee7cc15cd7de74ab7c3497dbc",
+  "changelog": "تظبيط شكل كل الألعاب: أرضية طاولة كاملة، وألواح لودو ومنقلة وضامة مضبوطة، وتخطيط بيتماشى مع مقاس أي موبايل.",
+  "published": "2026-12-10T22:46:47+02:00"
 }
