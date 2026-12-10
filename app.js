@@ -34,7 +34,16 @@ var ERRS = {
   daily_done: 'خدت بونص النهاردة، ارجع بكرة',
   offline: 'مفيش نت، جرّب تاني',
   no_user: 'مفيش حساب بالاسم ده',
-  bad_status: 'حالة غلط'
+  bad_status: 'حالة غلط',
+  no_room: 'مفيش جولة بالكود ده',
+  room_full: 'الجولة دي كاملة',
+  room_done: 'الجولة دي خلصت',
+  not_playing: 'الجولة لسه ما بدأتش',
+  not_your_turn: 'دور صاحبك',
+  cell_taken: 'المربع ده مش فاضي',
+  same_player: 'ده اسمك انت',
+  too_many_rooms: 'عندك ٣ جولات مفتوحة، اقفل واحدة الأول',
+  try_again: 'جرّب تاني'
 };
 
 var S = {
@@ -481,6 +490,7 @@ function renderGames() {
       '<button class="gcard g1" id="gQuiz"><div><div class="em">🧠</div><h4>تحدي المعرفة</h4><p>١٠ أسئلة — كل إجابة صح تذاكر</p></div><div class="go">العب <svg style="width:13px;height:13px"><use href="#i-arrow"/></svg></div></button>' +
       '<button class="gcard g2" id="gMatch"><div><div class="em">🃏</div><h4>لعبة الذاكرة</h4><p>لمّ الأزواج بأقل حركات</p></div><div class="go">العب <svg style="width:13px;height:13px"><use href="#i-arrow"/></svg></div></button>' +
       '<button class="gcard g4 wide" id="gXO"><div class="em">❌</div><div class="l"><h4>إكس أو — تحدي اليوم</h4><p>٣ جولات ضد البوت، كل جولة تكسبها تذاكر</p></div><div class="go">العب</div></button>' +
+      '<button class="gcard g1 wide" id="gFriend"><div class="em">👥</div><div class="l"><h4>العب مع صاحبك</h4><p>إكس أو بكود أو بالـID — واتنين على موبايل واحد</p></div><div class="go">يلا</div></button>' +
     '</div>' +
     '<div class="sec-title"><span class="dot"></span>ضحك وفرفشة<span class="more">من غير تذاكر</span></div>' +
     '<div class="card tight" id="gJoke" style="display:flex;align-items:flex-start;gap:12px;cursor:pointer">' +
@@ -495,6 +505,7 @@ function renderGames() {
       '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
       '<button class="gcard g3" id="gRiddle"><div><div class="em">🧩</div><h4>فوازير</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
       '<button class="gcard g4" id="gJokes"><div><div class="em">😂</div><h4>فرفشة</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
+      '<button class="gcard g3 wide" id="gXO2"><div class="em">👬</div><div class="l"><h4>إكس أو اتنين</h4><p>اتنين على موبايل واحد — أوفلاين</p></div><div class="go">العب</div></button>' +
     '</div>' +
     '<div class="card tight" style="margin-top:14px"><div class="muted">ألعاب الأونلاين (العجلة، المعرفة، الذاكرة، إكس أو) بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '. ألعاب «من غير نت» (خمّن الرقم، حساب سريع، فوازير، فرفشة) للتسلية بس ومبتدّيش تذاكر.</div></div>';
   $('gWheel').onclick = openWheel;
@@ -505,6 +516,8 @@ function renderGames() {
   if ($('gRiddle')) $('gRiddle').onclick = openRiddle;
   if ($('gJokes')) $('gJokes').onclick = openJokes;
   if ($('gJoke')) $('gJoke').onclick = openJokes;
+  if ($('gFriend')) $('gFriend').onclick = function () { window.openFriendGame(); };
+  if ($('gXO2')) $('gXO2').onclick = function () { window.openXO2(); };
 }
 
 /* wheel */
@@ -739,10 +752,12 @@ function renderOffline() {
       '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>١٠ مسائل</p></div></button>' +
       '<button class="gcard g3" id="gRiddle"><div><div class="em">🧩</div><h4>فوازير</h4><p>أسئلة وضحك</p></div></button>' +
       '<button class="gcard g4" id="gJokes"><div><div class="em">😂</div><h4>فرفشة</h4><p>ضحكة وواحدة تانية</p></div></button>' +
+      '<button class="gcard g3 wide" id="gXO2"><div class="em">👬</div><div class="l"><h4>إكس أو اتنين</h4><p>اتنين على موبايل واحد</p></div></button>' +
     '</div>' +
     '<button class="btn primary wide" id="oRetry" style="margin-top:14px">جرّب النت تاني</button>';
   $('gGuess').onclick = openGuess; $('gMath').onclick = openMath2;
   $('gRiddle').onclick = openRiddle; $('gJokes').onclick = openJokes;
+  $('gXO2').onclick = function () { window.openXO2(); };
   $('oRetry').onclick = function () { S.offline = false; if (S.token) loadMe(true); else render(); };
 }
 function openGuess() {
@@ -1041,5 +1056,12 @@ function boot() {
     route();
   }
 }
+window.FK = {
+  api: api, sheet: sheet, close: closeSheet, toast: toast, esc: esc, err: err, nf: nf, $: $,
+  tok: function () { return S.token; },
+  setClose: function (fn) { window.__fkClose = fn || closeSheet; },
+  me: function () { return S.me; }
+};
+
 boot();
 })();
