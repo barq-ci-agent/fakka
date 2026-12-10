@@ -274,3 +274,9 @@ input,select{font-family:inherit;font-size:inherit}
   .shell{max-width:880px}
   .tabbar{max-width:860px}
 }
+
+/* disabled buttons must look disabled */
+.btn[disabled],.btn.primary[disabled]{background:rgba(255,255,255,.07)!important;color:var(--mut)!important;
+  box-shadow:none!important;opacity:1!important;cursor:not-allowed}
+.btn.primary[disabled]{border:1px solid var(--line)}
+.xocell:empty:before{content:"·";font-size:26px;color:rgba(255,255,255,.18);line-height:1}
