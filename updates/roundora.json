@@ -1,8 +1,8 @@
 {
-  "versionCode": 24,
-  "versionName": "2.20",
-  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.20.apk",
-  "sha256": "2ca563067a29ce55d89d86210019b670dc0c3e2cc6198d4fb0eabba52fd3793c",
-  "changelog": "المحفظة بقت تعرض رصيدين منفصلين: نقاط قابلة للسحب، ونقاط إعلانات للعب بس. وإضافة إهداء النقاط بين المستخدمين، وحد السحب بقى ١٠٠ جنيه.",
-  "published": "2026-12-10T23:05:00+02:00"
+  "versionCode": 25,
+  "versionName": "2.21",
+  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.21.apk",
+  "sha256": "13d4c3c0d20c183489f51167cb6bd17f612e0b84c109fd1766dad373b0f662be",
+  "changelog": "أصوات جديدة: صوت حصاة بتنزل على خشب مع كل حصاة في المنقلة، وصوت كبّ الحصاد في المخزن، ونفس إحساس الحجر في السيجة. وتحسين المؤثرات في الذاكرة والكويز وحجر ورقة مقص.",
+  "published": "2026-12-10T23:33:00+02:00"
 }
