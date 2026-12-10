@@ -791,8 +791,8 @@ function renderMe() {
     '<div class="card" style="margin-top:12px">' +
       '<div style="font-weight:600;margin-bottom:6px">كود الدعوة</div>' +
       '<div class="muted" style="margin-bottom:10px">كل صاحبك يسجل بكودك، تاخد <b style="color:var(--lime)">٥٠٠ نقطة</b> على طول، وهو بياخد ١٠٠ تذكرة ترحيب.</div>' +
-      '<div style="display:flex;gap:8px"><input id="refInput" value="' + esc(u.ref) + '" readonly style="flex:1;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt)">' +
-      '<button class="btn ghost" id="copyRef"><svg><use href="#i-copy"/></svg>كوبي</button></div>' +
+      '<div style="display:flex;gap:8px;align-items:stretch"><input id="refInput" value="' + esc(u.ref) + '" readonly style="flex:1 1 auto;min-width:0;width:100%;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt)">' +
+      '<button class="btn ghost" id="copyRef" style="flex:0 0 auto;white-space:nowrap"><svg><use href="#i-copy"/></svg>كوبي</button></div>' +
       '<button class="btn ghost wide" id="shareRef" style="margin-top:10px">ابعت اللينك لصاحبك</button>' +
     '</div>' +
 
