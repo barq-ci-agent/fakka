@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فكة — لوحة التحكم</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  body{padding-bottom:40px}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px}
+  .adm-h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--mut);font-weight:500;font-size:11.5px}
+  tr:last-child td{border-bottom:0}
+  .tbl-wrap{overflow:auto}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+  .stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .stat small{color:var(--mut);font-size:11px}
+  .mini{padding:6px 10px;border-radius:11px;font-size:12px;font-weight:600}
+  .ok{background:rgba(201,242,76,.15);color:var(--lime)}
+  .no{background:rgba(255,107,107,.15);color:var(--rose)}
+  .tabs{display:flex;gap:6px;margin:16px 0 12px}
+  .tabs button{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px}
+  .tabs button.on{background:var(--lime);color:#0A0D12;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="adm-h">
+    <div class="logo">ف</div>
+    <div><div class="bname">فكة — لوحة التحكم</div><div class="muted" id="sub">دخول الإدارة</div></div>
+    <button class="btn ghost sm" id="out" style="margin-inline-start:auto;display:none">خروج</button>
+  </div>
+  <div id="app"></div>
+</div>
+<div id="toast"></div>
+<script>
+var CFG={url:'https://hcxgznflhxjjrasdpkbq.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjeGd6bmZsaHhqanJhc2Rwa2JxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MDgzMzMsImV4cCI6MjExMDk4NDMzM30.4VD48Qyc55RVJIbqTTjAfaes0UtWFGVjZx6EhF430wo'};
+var T=localStorage.getItem('fk_adm')||null,D=null,TAB='wd';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nf(n){return Number(n||0).toLocaleString('en-US')}
+function api(fn,a){return fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(a||{})}).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):null;if(!r.ok){var m=(j&&j.message)||'error';var e=new Error(m);e.code=m;throw e}return j})})}
+function toast(t){var b=$('toast');b.innerHTML='<div>'+esc(t)+'</div>';var el=b.firstChild;requestAnimationFrame(function(){el.classList.add('on')});setTimeout(function(){el.classList.remove('on')},2400)}
+function login(){
+  $('app').innerHTML='<div class="card" style="max-width:420px"><div class="field"><label>اسم المستخدم</label><input id="u"></div><div class="field"><label>كلمة السر</label><input id="p" type="password"></div><button class="btn primary wide" id="go">دخول</button></div>';
+  $('go').onclick=function(){api('fk_admin_login',{p_user:$('u').value,p_pass:$('p').value}).then(function(r){T=r.token;localStorage.setItem('fk_adm',T);load()}).catch(function(){toast('بيانات غلط')})};
+}
+function load(){
+  if(!T)return login();
+  api('fk_admin_data',{p_token:T}).then(function(d){D=d;$('out').style.display='block';draw()}).catch(function(e){if(e.code==='auth'){T=null;localStorage.removeItem('fk_adm');login()}else toast(e.code)});
+}
+function draw(){
+  var s=D.stats;
+  var html='<div class="stat">'+
+    '<div><b>'+nf(s.users)+'</b><small>حساب</small></div>'+
+    '<div><b>'+nf(s.new_today)+'</b><small>جديد النهاردة</small></div>'+
+    '<div><b>'+nf(s.claims_today)+'</b><small>مهمة النهاردة</small></div>'+
+    '<div><b>'+nf(s.pending)+'</b><small>سحب معلّق</small></div>'+
+    '<div><b>'+nf(s.points_out)+'</b><small>نقاط عند المستخدمين</small></div>'+
+    '<div><b>'+nf(s.paid_egp)+' ج</b><small>اتحوّل فعلاً</small></div>'+
+  '</div>';
+  html+='<div class="tabs"><button data-t="wd" class="'+(TAB==='wd'?'on':'')+'">السحب</button><button data-t="us" class="'+(TAB==='us'?'on':'')+'">الحسابات</button><button data-t="tk" class="'+(TAB==='tk'?'on':'')+'">المهام</button></div>';
+  if(TAB==='wd'){
+    html+='<div class="card tight"><div class="tbl-wrap"><table><tr><th>#</th><th>المستخدم</th><th>نقاط</th><th>جنيه</th><th>الرقم</th><th>الطريقة</th><th>الحالة</th><th></th></tr>'+
+      (D.withdrawals.length?D.withdrawals.map(function(w){
+        var b={pending:'معلّق',paid:'اتحوّل',rejected:'مرفوض',cancelled:'ملغي'}[w.status]||w.status;
+        return '<tr><td>'+w.id+'</td><td>'+esc(w.user)+'</td><td>'+nf(w.points)+'</td><td>'+nf(w.egp)+'</td><td>'+esc(w.phone)+'</td><td>'+esc(w.method)+'</td><td><span class="badge '+w.status+'">'+b+'</span></td>'+
+        '<td>'+(w.status==='pending'?'<button class="mini ok" data-paid="'+w.id+'">حوّلت</button> <button class="mini no" data-rej="'+w.id+'">رفض</button>':'')+'</td></tr>';
+      }).join(''):'<tr><td colspan="8" class="muted">مفيش طلبات</td></tr>')+'</table></div></div>';
+  }
+  if(TAB==='us'){
+    html+='<div class="card tight"><div class="tbl-wrap"><table><tr><th>الاسم</th><th>نقاط</th><th>تذاكر</th><th>دعوات</th><th>كود</th><th>اتفتح</th><th></th></tr>'+
+      D.users.map(function(u){
+        return '<tr><td>'+esc(u.u)+(u.banned?' <span class="badge rejected">موقوف</span>':'')+'</td><td>'+nf(u.p)+'</td><td>'+nf(u.t)+'</td><td>'+nf(u.inv)+'</td><td>'+esc(u.ref)+'</td><td>'+String(u.created).slice(0,10)+'</td>'+
+        '<td><button class="mini '+(u.banned?'ok':'no')+'" data-ban="'+esc(u.u)+'" data-b="'+(u.banned?'0':'1')+'">'+(u.banned?'رجّع':'وقف')+'</button> <button class="mini ok" data-grant="'+esc(u.u)+'">+نقاط</button></td></tr>';
+      }).join('')+'</table></div></div>';
+  }
+  if(TAB==='tk'){
+    html+='<div class="card tight"><div class="tbl-wrap"><table><tr><th>المهمة</th><th>النوع</th><th>نقاط</th><th>تذاكر</th><th>سقف/يوم</th><th>حالة</th><th></th></tr>'+
+      D.tasks.map(function(t){
+        return '<tr><td>'+esc(t.title)+'</td><td>'+esc(t.kind)+'</td><td>'+nf(t.p)+'</td><td>'+nf(t.t)+'</td><td>'+t.cap+'</td><td>'+(t.active?'شغالة':'مقفولة')+'</td>'+
+        '<td><button class="mini '+(t.active?'no':'ok')+'" data-task="'+esc(t.id)+'" data-a="'+(t.active?'0':'1')+'">'+(t.active?'قفل':'تشغيل')+'</button></td></tr>';
+      }).join('')+'</table></div><div class="hint">تغيير المكافآت من قاعدة البيانات مباشرة (fk_tasks) — اللوحة بتقفل وتفتح بس.</div></div>';
+  }
+  $('app').innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(b){b.onclick=function(){TAB=b.dataset.t;draw()}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-paid]'),function(b){b.onclick=function(){decide(b.dataset.paid,'paid')}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rej]'),function(b){b.onclick=function(){decide(b.dataset.rej,'rejected')}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ban]'),function(b){b.onclick=function(){
+    api('fk_admin_ban',{p_token:T,p_user:b.dataset.ban,p_banned:b.dataset.b==='1'}).then(load).catch(function(e){toast(e.code)})}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-task]'),function(b){b.onclick=function(){
+    api('fk_admin_task',{p_token:T,p_id:b.dataset.task,p_active:b.dataset.a==='1'}).then(load).catch(function(e){toast(e.code)})}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-grant]'),function(b){b.onclick=function(){
+    var pts=prompt('كام نقطة تزوّد لـ'+b.dataset.grant+'؟','1000');if(!pts)return;
+    api('fk_admin_grant',{p_token:T,p_user:b.dataset.grant,p_points:Number(pts),p_tickets:0,p_note:'admin'}).then(load).catch(function(e){toast(e.code)})}});
+}
+function decide(id,st){
+  var note=st==='rejected'?prompt('سبب الرفض؟','')||'':null;
+  api('fk_admin_decide',{p_token:T,p_id:Number(id),p_status:st,p_note:note}).then(function(){toast('اتسجل');load()}).catch(function(e){toast(e.code)});
+}
+$('out').onclick=function(){T=null;localStorage.removeItem('fk_adm');location.reload()};
+load();
+</script>
+</body>
+</html>
