@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "2.14",
-  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.14.apk",
-  "sha256": "dbac72ef1e84102792d45878b342761185acc1cc7e993adb3a5b1e9f25529197",
-  "changelog": "أصوات في كل حاجة (دوس، تحريك، أكل، كسب، خسارة، العجلة والأسئلة) + القطع بتنزلق في لودو وضامة وسيجة + لعبتين جداد: مطابقة الأزواج وحجر ورقة مقص + زر كتم صوت.",
-  "published": "2026-12-10T21:51:00+02:00"
+  "versionCode": 19,
+  "versionName": "2.15",
+  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.15.apk",
+  "sha256": "c2f9a1fd83a3b2e588f5af8ee7f7a5b72d95b08ceed9af8da4f9ec7dee95b8b5",
+  "changelog": "شريط تنقل عائم تحت، وشاشة إعدادات فيها الصوت والموسيقى كل واحد لوحده، وأيقونة خاصة لكل لعبة، والرئيسية بقت صفحة ترحيب بألعاب مميزة، وكأس فوق المتصدرين، وموسيقى خلفية هادية.",
+  "published": "2026-12-10T22:07:00+02:00"
 }
