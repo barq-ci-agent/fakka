@@ -1,5 +1,5 @@
-var C='fakka-v20';
-var A=['./','index.html','app.css','app.js','fonts.css','qbank.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',
+var C='fakka-v21';
+var A=['./','index.html','app.css','app.js','fonts.css','qbank.js','friend.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',
 'fonts/plex-ar-400-arabic.woff2','fonts/plex-ar-500-arabic.woff2','fonts/plex-ar-600-arabic.woff2','fonts/plex-ar-700-arabic.woff2',
 'fonts/plex-ar-400-latin.woff2','fonts/plex-ar-500-latin.woff2','fonts/plex-ar-600-latin.woff2','fonts/plex-ar-700-latin.woff2'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(A)}))});
