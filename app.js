@@ -160,7 +160,7 @@ function renderAuth() {
       refTxt +
       '<button class="btn primary wide" id="aGo" style="margin-top:8px">' + (reg ? 'إنشاء الحساب' : 'دخول') + '</button>' +
       '<button class="btn ghost wide" id="aSwap" style="margin-top:10px">' + (reg ? 'عندي حساب — دخول' : 'معنديش حساب — اعمل واحد') + '</button>' +
-      '<div class="hint" style="margin-top:14px">بالتسجيل انت موافق إن النقاط بتتحوّل كاش من أرباح المهام، وإن التذاكر (فيديوهات وألعاب) للاستخدام جوه التطبيق بس.</div>' +
+      '<div class="hint" style="margin-top:14px">بالتسجيل انت موافق إن النقاط اللي بتتجمع من العروض المؤكدة بتتحوّل كاش، وإن نقاط الإعلانات للعب جوه التطبيق بس، وإن التذاكر (فيديوهات وألعاب) للاستخدام جوه التطبيق بس.</div>' +
     '</div>' +
     '<div class="card tight" style="margin-top:14px">' +
       '<div style="display:flex;gap:12px;align-items:flex-start"><div class="tile offer" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(201,242,76,.12);color:var(--lime)"><svg style="width:19px;height:19px"><use href="#i-bolt"/></svg></div>' +
@@ -223,7 +223,7 @@ function maybeIntro() {
 function showIntro(step) {
   var steps = [
     { em: '🎟️', t: 'تيكيت', d: 'من الفيديوهات والألعاب والعجلة بتاخد تذاكر. التذاكر بتتستخدم جوه التطبيق بس — مش فلوس.' },
-    { em: '⭐', t: 'نقطة', d: 'المهام والعروض بتدّي نقاط. النقطة هي اللي بتتحول فلوس، وبتنزل رصيدك على طول.' },
+    { em: '⭐', t: 'نقطة', d: 'العروض المؤكدة بتدّي نقاط، والنقطة هي اللي بتتحول فلوس. نقاط الإعلانات (من المهام) للعب بس ومش بتتحول فلوس.' },
     { em: '💸', t: 'فلوس', d: 'لما توصل للحد الأدنى تطلب سحب على فودافون كاش. الإدارة بتراجع الطلب وبتحوّل على رقمك.' }
   ];
   var s = steps[step];
@@ -358,17 +358,7 @@ function claimDaily() {
 
 
 
-/* ---------- real offers (CPAGrip wall) ---------- */
-var OFFERWALL = 'https://www.cpagrip.com/view.php?id=1923850';
-function openOffers() {
-  try {
-    var ref = (S.me && S.me.user && S.me.user.ref) || '';
-    var url = OFFERWALL + (ref ? ('&tracking_id=' + encodeURIComponent(ref)) : '');
-    var w = window.open(url, '_blank');
-    if (!w) location.href = url;
-    toast('خلّص أي عرض، والنقاط بتنزل في رصيدك لوحدها خلال دقيقة');
-  } catch (e) { toast('مش قادر أفتح العروض دلوقتي'); }
-}
+/* ---------- offers: closed until a rewards network is accepted ---------- */
 
 /* ---------- ads ---------- */
 var AD = { vig: '12464843', last: 0 };
@@ -389,7 +379,7 @@ function showRewardAd() {
 function taskRow(t) {
   var st = taskState(t);
   var isVideo = t.kind === 'video';
-  var reward = t.p > 0 ? '<b>+' + nf(t.p) + '</b><small>نقطة</small>' : '<b>+' + nf(t.t) + '</b><small>تذكرة</small>';
+  var reward = t.p > 0 ? '<b>+' + nf(t.p) + '</b><small>نقاط إعلانات</small>' : '<b>+' + nf(t.t) + '</b><small>تذكرة</small>';
   return '<div class="task ' + (st.left ? '' : 'done') + '" data-task="' + t.id + '">' +
     '<div class="tile ' + (isVideo ? 'video' : 'offer') + '"><svg><use href="#' + (isVideo ? 'i-video' : 'i-offer') + '"/></svg></div>' +
     '<div class="tx"><div class="tt">' + esc(t.title) + (t.demo ? '<span class="demo-tag">تجريبي</span>' : '') + '</div>' +
@@ -408,30 +398,17 @@ function renderTasks() {
   var videos = tasks.filter(function (t) { return t.p <= 0; });
   var demo = (S.me.cfg.app && S.me.cfg.app.demo);
   $('view').innerHTML =
-    '<button class="card tight" id="openOffers" style="width:100%;text-align:right;margin-bottom:12px;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(201,242,76,.16),rgba(107,197,255,.10));border-color:rgba(201,242,76,.35)">' +
-      '<div style="width:42px;height:42px;border-radius:14px;background:rgba(201,242,76,.18);color:var(--lime);display:grid;place-items:center;flex:none"><svg style="width:21px;height:21px"><use href="#i-offer"/></svg></div>' +
-      '<div style="flex:1"><div style="font-weight:700;font-size:15px">عروض حقيقية — نقاط تتحوّل فلوس</div><div class="muted" style="margin-top:3px">اختار عرض من اللي بيدفع، خلّصه، والنقاط تنزل في رصيدك لوحدها.</div></div>' +
-      '<svg style="width:16px;height:16px;color:var(--lime)"><use href="#i-arrow"/></svg>' +
-    '</button>' +
-    '<div class="sec-title" style="margin-top:6px"><span class="dot"></span>مهام بتحوّل نقاط لفلوس</div>' +
-    (demo ? '<div class="card tight" style="margin-bottom:12px;background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.22)"><div class="muted" style="color:#FFD9A0">المهام اللي عليها علامة «تجريبي» بتفتح مكافأة تجريبية لحد ما نوصّل شبكة العروض الحقيقية. النقاط اللي بتتجمع منها بتتحوّل فلوس عادي.</div></div>' : '') +
+    '<div class="sec-title" style="margin-top:6px"><span class="dot"></span>المهام</div>' +
+    '<div class="card tight" style="margin-bottom:12px;background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.22)"><div class="muted" style="color:#FFD9A0">المهام للقراءة بس دلوقتي، والعروض مقفولة لحد ما شبكة عروض تتقبل. مكافآت المهام بتتسجل كنقاط إعلانات، ونقاط الإعلانات للعب جوه التطبيق بس — مش بتتحول فلوس ومش بتتسحب.</div></div>' +
     offers.map(taskRow).join('') +
     '<div class="sec-title"><span class="dot"></span>فيديوهات — تذاكر جوه التطبيق</div>' +
     videos.map(taskRow).join('') +
     '<div class="card tight" style="margin-top:14px"><div class="muted">التذاكر مش بتتحول فلوس. بتستخدمها في العجلة، وتفتح بيها جولات الألعاب، وجوا التطبيق بس.</div></div>';
   wireTaskRows();
-  var ob = $('openOffers');
-  if (ob) ob.onclick = openOffers;
 }
 
 function startTask(id) {
-  var t = (S.me.tasks || []).filter(function (x) { return x.id === id; })[0];
-  if (!t) return;
-  var st = taskState(t);
-  if (!st.left) return toast('خلصت المهمة دي النهاردة');
-  api('fk_task_start', { p_token: S.token, p_task: id }).then(function (r) {
-    openTaskRun(t, r);
-  }).catch(function (e) { toast(err(e)); });
+  toast('المهام للقراءة بس دلوقتي — هنفتحها لما شبكة العروض تتقبل');
 }
 
 function openTaskRun(t, run) {
@@ -447,7 +424,7 @@ function openTaskRun(t, run) {
         '</div>'
       : '<div class="card tight" style="margin-bottom:14px"><div class="muted">افتح المهمة، خلّصها، وارجع هنا واستلم. لو المهمة حقيقية هتتفتح على صفحة الشريك.</div></div>') +
     '<div class="row"><span class="k">المكافأة</span><span class="v" style="color:' + (t.p > 0 ? 'var(--lime)' : 'var(--sky)') + '">' +
-      (t.p > 0 ? '+' + nf(t.p) + ' نقطة' : '+' + nf(t.t) + ' تذكرة') + '</span></div>' +
+      (t.p > 0 ? '+' + nf(t.p) + ' نقطة إعلانات' : '+' + nf(t.t) + ' تذكرة') + '</span></div>' +
     '<div class="row"><span class="k">الوقت المطلوب</span><span class="v">' + run.secs + ' ثانية</span></div>' +
     '<button class="btn primary wide" id="tClaim" disabled style="margin-top:14px">استلم بعد <span id="tLeft">' + left + '</span>ث</button>' +
     '<div class="hint center" style="margin-top:10px">مفيش استلام قبل ما الوقت يخلص.</div>';
@@ -965,7 +942,7 @@ function renderMe() {
 
     '<div class="card" style="margin-top:12px">' +
       '<div style="font-weight:600;margin-bottom:8px">قواعد مهمة</div>' +
-      '<div class="muted" style="line-height:1.9">• النقاط بتيجي من المهام، وهي اللي بتتحول فلوس.<br>• التذاكر بتيجي من الفيديوهات والألعاب، وتتستخدم جوه التطبيق بس.<br>• السحب على فودافون كاش بعد ٢٤ ساعة من فتح الحساب وبعد أول مهمة.<br>• أي محاولة تلاعب = وقف الحساب.</div>' +
+      '<div class="muted" style="line-height:1.9">• النقاط بتيجي من العروض المؤكدة، وهي اللي بتتحول فلوس. نقاط الإعلانات للعب بس.<br>• التذاكر بتيجي من الفيديوهات والألعاب، وتتستخدم جوه التطبيق بس.<br>• السحب على فودافون كاش بعد ٢٤ ساعة من فتح الحساب وبعد أول مهمة.<br>• أي محاولة تلاعب = وقف الحساب.</div>' +
     '</div>' +
 
     '<button class="btn ghost wide" id="howBtn" style="margin-top:12px">إزاي راوندورا بيشتغل؟ (تيكيت ← نقطة ← فلوس)</button>' +
