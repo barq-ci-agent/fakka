@@ -106,8 +106,12 @@ function enterRoom(code) {
   stopPoll();
   f.sheet('<div class="sheet-h"><h3>إكس أو مع صاحبك</h3><button class="icon-btn" onclick="leaveRoom()">' + X() + '</button></div><div id="frBox"><div class="hint center">بنفتح الجولة…</div></div>');
   f.setClose(leaveRoom);
-  tick();
-  poll = setInterval(tick, 1600);
+  /* لو انت الضيف والجولة لسه مفتوحة (دعوة من صاحبك)، اقعد في مكانك على طول */
+  f.api('fk_room_state', { p_token: f.tok(), p_code: code }).then(function (st) {
+    if (st && st.status === 'open' && st.you && st.you !== 'X') {
+      return f.api('fk_room_join', { p_token: f.tok(), p_code: code }).catch(function () {});
+    }
+  }).catch(function () {}).then(function () { tick(); poll = setInterval(tick, 1600); });
 }
 
 function leaveRoom() {
