@@ -478,7 +478,7 @@ function renderGames() {
     '<div class="sec-title"><span class="dot"></span>ألعاب من غير نت</div>' +
     '<div class="games"><button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
     '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button></div>' +
-    '<div class="card tight" style="margin-top:14px"><div class="muted">كل الألعاب بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '.</div></div>';
+    '<div class="card tight" style="margin-top:14px"><div class="muted">ألعاب الأونلاين (العجلة، المعرفة، الذاكرة، إكس أو) بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '. ألعاب «من غير نت» للتسلية بس ومبتدّيش تذاكر.</div></div>';
   $('gWheel').onclick = openWheel;
   $('gQuiz').onclick = openQuiz;
   $('gMatch').onclick = openMatch;
