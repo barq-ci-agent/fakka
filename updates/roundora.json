@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
-  "versionName": "2.18",
-  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.18.apk",
-  "sha256": "28ddf4284d576bebd8d85130080d06853d86ff7ee7cc15cd7de74ab7c3497dbc",
-  "changelog": "تظبيط شكل كل الألعاب: أرضية طاولة كاملة، وألواح لودو ومنقلة وضامة مضبوطة، وتخطيط بيتماشى مع مقاس أي موبايل.",
-  "published": "2026-12-10T22:46:47+02:00"
+  "versionCode": 23,
+  "versionName": "2.19",
+  "apk": "https://barq-ci-agent.github.io/fakka/updates/roundora-2.19.apk",
+  "sha256": "b30d173b74da536f7e19fb0c07e7e77ef0b7422b2a155c80b80e9d8719f8e165",
+  "changelog": "لوح لودو جديد زي الصورة: بيوت كبيرة بلون صريح وقطع كورة لامعة ٢×٢، شبكة مسار متصلة، نجمة كل دراع بلونها، والوسط أربع مثلثات. وخط Cairo في التطبيق كله، وكأس المتصدرين فوق الرئيسية، وتصليح قص لوح المنقلة.",
+  "published": "2026-12-10T22:58:03+02:00"
 }
