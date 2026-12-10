@@ -75,6 +75,7 @@ input,select{font-family:inherit;font-size:inherit}
 .hero-num span{font-size:15px;font-weight:500;color:var(--mut);letter-spacing:0;margin-inline-start:6px}
 .hero-egp{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:rgba(201,242,76,.12);
   color:var(--lime);border:1px solid rgba(201,242,76,.22);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600}
+.hero-side{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:9px 12px;text-align:center;min-width:78px}
 .hero-foot{display:flex;align-items:center;gap:10px;margin-top:16px;position:relative;z-index:1}
 .pill-stat{flex:1;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:9px 12px}
 .pill-stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
@@ -115,7 +116,7 @@ input,select{font-family:inherit;font-size:inherit}
 .task .tx{flex:1;min-width:0}
 .task .tt{font-weight:600;font-size:14.5px;line-height:1.35;display:flex;align-items:center;gap:6px}
 .task .ts{color:var(--mut);font-size:12px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.task .rw{text-align:center;flex:0 0 auto}
+.task .rw{text-align:center;flex:0 0 auto;min-width:62px}
 .task .rw b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
 .task .rw small{font-size:10.5px;color:var(--mut)}
 .task .rw.p b{color:var(--lime)}
