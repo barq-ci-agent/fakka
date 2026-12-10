@@ -280,6 +280,22 @@ function claimDaily() {
   }).catch(function (e) { toast(err(e)); });
 }
 
+
+/* ---------- ads ---------- */
+var AD = { vig: '12464843', last: 0 };
+function showRewardAd() {
+  try {
+    var now = Date.now();
+    if (AD.last && now - AD.last < 120000) return;
+    AD.last = now;
+    var sc = document.createElement('script');
+    sc.src = 'https://n6wxm.com/vignette.min.js';
+    sc.dataset.zone = AD.vig;
+    sc.async = true;
+    document.body.appendChild(sc);
+  } catch (e) {}
+}
+
 /* ---------- tasks ---------- */
 function taskRow(t) {
   var st = taskState(t);
@@ -340,6 +356,7 @@ function openTaskRun(t, run) {
     '<button class="btn primary wide" id="tClaim" disabled style="margin-top:14px">استلم بعد <span id="tLeft">' + left + '</span>ث</button>' +
     '<div class="hint center" style="margin-top:10px">مفيش استلام قبل ما الوقت يخلص.</div>';
   sheet(html);
+  if (isVideo) showRewardAd();
 
   var started = Date.now();
   var timer = setInterval(function () {
