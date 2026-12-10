@@ -853,7 +853,7 @@ function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   if (!location.hash) location.hash = S.token ? '#/home' : '#/auth';
   if (S.token) {
-    loadMe(false).then(function () { route(); });
+    loadMe(false).then(function () { route(); maybeIntro(); });
     route();
   } else {
     route();
