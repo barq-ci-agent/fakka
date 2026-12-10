@@ -280,3 +280,9 @@ input,select{font-family:inherit;font-size:inherit}
   box-shadow:none!important;opacity:1!important;cursor:not-allowed}
 .btn.primary[disabled]{border:1px solid var(--line)}
 .xocell:empty:before{content:"·";font-size:26px;color:rgba(255,255,255,.18);line-height:1}
+
+/* download app card */
+.dlcard{display:flex;align-items:center;gap:12px;margin-top:14px;text-decoration:none}
+.dlic{width:42px;height:42px;border-radius:14px;background:rgba(201,242,76,.14);color:var(--lime);
+  display:grid;place-items:center;flex:0 0 auto}
+.dlcard .btn{flex:0 0 auto;white-space:nowrap}
