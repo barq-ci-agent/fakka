@@ -280,6 +280,13 @@ function renderHome() {
       '<button class="q b4" id="qInvite"><i><svg><use href="#i-gift"/></svg></i><span>اعزم صاحبك</span></button>' +
     '</div>' +
 
+    '<a class="card fade dlcard" href="https://barq-ci-agent.github.io/fakka/fakka.apk" download>' +
+      '<div class="dlic"><svg style="width:20px;height:20px"><use href="#i-bolt"/></svg></div>' +
+      '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق فكة</div>' +
+      '<div class="muted">ثبّته على الموبايل وافتحه من غير متصفح</div></div>' +
+      '<span class="btn primary sm">حمّل التطبيق</span>' +
+    '</a>' +
+
     '<div class="sec-title"><span class="dot"></span>أقرب مهام ليك<span class="more" data-go="tasks">كل المهام</span></div>' +
     (preview.length
       ? preview.map(taskRow).join('')
