@@ -127,7 +127,7 @@ function render() {
   if ($('topRefresh')) $('topRefresh').onclick = function () { loadMe(true); };
 
   if (S.route === 'auth' || !S.token) return renderAuth();
-  if (S.offline && !S.me) return renderOffline();
+  if ((S.offline && !S.me) || (!S.token && navigator.onLine === false)) return renderOffline();
   if (!S.me) { $('view').innerHTML = '<div class="empty">لحظة…</div>'; return; }
   if (S.route === 'home') return renderHome();
   if (S.route === 'tasks') return renderTasks();
@@ -942,6 +942,8 @@ function swUpdate() {
   }).catch(function () {});
 }
 
+window.addEventListener('offline', function () { if (!S.token) render(); });
+window.addEventListener('online', function () { if (S.offline || !S.token) { S.offline = false; if (S.token) loadMe(false); else render(); } });
 /* ---------- boot ---------- */
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.installEvt = e; });
 
