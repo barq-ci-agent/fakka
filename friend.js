@@ -19,7 +19,11 @@ function openFriendGame() {
     '<button class="btn primary wide" id="frNew">اعمل جولة جديدة</button>' +
     '<button class="btn wide" id="frJoin" style="margin-top:8px;background:rgba(255,255,255,.07)">ادخل بكود</button>' +
     '<div class="sec-title" style="margin:18px 2px 8px"><span class="dot"></span>دوّر على صاحبك بالـID</div>' +
-    '<div class="field"><input id="frQ" placeholder="اسم اللاعب" autocomplete="off" autocapitalize="none"></div>' +
+    '<div class="row" style="display:flex;align-items:center;justify-content:space-between;padding:10px 2px;margin-top:6px">' +
+      '<span class="k">الـID بتاعك</span>' +
+      '<span class="v" id="frMyId" style="direction:ltr;font-weight:800;letter-spacing:2px">···</span></div>' +
+    '<button class="btn wide" id="frCopyId" style="background:rgba(255,255,255,.07)">انسخ الـID</button>' +
+    '<div class="field"><input id="frQ" placeholder="اكتب الـID (٦ أرقام) أو اسم اللاعب" autocomplete="off" autocapitalize="none"></div>' +
     '<button class="btn wide" id="frFind" style="background:rgba(255,255,255,.07)">دوّر</button>' +
     '<div id="frRes" style="margin-top:10px"></div>' +
     '<div id="frMine" style="margin-top:6px"></div>' +
@@ -30,6 +34,12 @@ function openFriendGame() {
   f.$('frJoin').onclick = joinAsk;
   f.$('frFind').onclick = doFind;
   f.$('frQ').onkeydown = function (e) { if (e.key === 'Enter') doFind(); };
+  f.api('fk_my_id', { p_token: f.tok() }).then(function (id) {
+    var el = f.$('frMyId');
+    if (el) el.textContent = id || '···';
+    var cp = f.$('frCopyId');
+    if (cp) cp.onclick = function () { if (id) copyText(String(id)); };
+  }).catch(function () {});
   loadMine();
 }
 
@@ -57,17 +67,18 @@ function doFind() {
   var f = FK();
   var q = (f.$('frQ').value || '').trim();
   var box = f.$('frRes');
-  if (q.length < 2) { box.innerHTML = '<div class="hint">اكتب حرفين على الأقل من اسم اللاعب.</div>'; return; }
+  if (q.length < 2) { box.innerHTML = '<div class="hint">اكتب الـID كامل (٦ أرقام) أو حرفين على الأقل من اسم اللاعب.</div>'; return; }
   box.innerHTML = '<div class="hint">بندوّر…</div>';
   f.api('fk_player_find', { p_token: f.tok(), p_q: q }).then(function (r) {
     var list = r || [];
     if (!list.length) { box.innerHTML = '<div class="hint">مفيش لاعب بالاسم ده.</div>'; return; }
     box.innerHTML = list.map(function (x) {
-      return '<button class="row" data-u="' + f.esc(x.u) + '" style="width:100%;text-align:start;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07)">' +
-        '<span class="k">' + f.esc(x.u) + '</span><span class="v">اعزمه</span></button>';
+      return '<button class="row" data-g="' + f.esc(x.id || x.u) + '" style="width:100%;text-align:start;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07)">' +
+        '<span class="k">' + f.esc(x.u) + ' <small class="muted" style="direction:ltr">' + f.esc(x.id || '') + '</small></span>' +
+        '<span class="v">اعزمه</span></button>';
     }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('[data-u]'), function (b) {
-      b.onclick = function () { newRoom(b.dataset.u); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-g]'), function (b) {
+      b.onclick = function () { newRoom(b.dataset.g); };
     });
   }).catch(function (e) { box.innerHTML = '<div class="hint">' + f.esc(f.err(e)) + '</div>'; });
 }
