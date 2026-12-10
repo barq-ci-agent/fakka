@@ -212,10 +212,10 @@ function renderHome() {
           '<div class="hero-num">' + nf(u.points) + '<span>نقطة</span></div>' +
           '<div class="hero-egp">≈ ' + moneyStr(u.points) + '</div>' +
         '</div>' +
-        '<div style="text-align:center">' +
-          '<div style="width:52px;height:52px;border-radius:18px;background:rgba(107,197,255,.14);color:var(--sky);display:grid;place-items:center;margin:0 auto 6px"><svg style="width:24px;height:24px"><use href="#i-ticket"/></svg></div>' +
-          '<div style="font-weight:700;font-variant-numeric:tabular-nums">' + nf(u.tickets) + '</div>' +
-          '<div style="font-size:10.5px;color:var(--mut)">تذكرة</div>' +
+        '<div class="hero-side">' +
+          '<div style="width:34px;height:34px;border-radius:12px;background:rgba(107,197,255,.14);color:var(--sky);display:grid;place-items:center;margin:0 auto 4px"><svg style="width:17px;height:17px"><use href="#i-ticket"/></svg></div>' +
+          '<div style="font-weight:700;font-variant-numeric:tabular-nums;font-size:15px">' + nf(u.tickets) + '</div>' +
+          '<div style="font-size:10px;color:var(--mut)">تذكرة</div>' +
         '</div>' +
       '</div>' +
       '<div class="hero-foot">' +
