@@ -293,6 +293,12 @@ function renderHome() {
       '<button class="q b4" id="qInvite"><i><svg><use href="#i-gift"/></svg></i><span>اعزم صاحبك</span></button>' +
     '</div>' +
 
+    '<div class="card tight fade" id="hJoke" style="margin-top:12px;display:flex;align-items:flex-start;gap:11px;cursor:pointer">' +
+      '<div style="font-size:19px;line-height:1.2">😄</div>' +
+      '<div style="flex:1"><div style="font-weight:600;font-size:13px;margin-bottom:3px">ضحكة النهاردة</div>' +
+      '<div class="muted" id="hJokeTxt" style="line-height:1.75">' + esc(jokeOfDay()) + '</div></div>' +
+    '</div>' +
+
     '<a class="card fade dlcard" href="https://barq-ci-agent.github.io/fakka/fakka.apk" download>' +
       '<div class="dlic"><svg style="width:20px;height:20px"><use href="#i-bolt"/></svg></div>' +
       '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق فكة</div>' +
@@ -315,6 +321,7 @@ function renderHome() {
   if ($('hDaily')) $('hDaily').onclick = claimDaily;
   if ($('qWheel')) $('qWheel').onclick = function () { go('games'); setTimeout(openWheel, 120); };
   if ($('qInvite')) $('qInvite').onclick = inviteSheet;
+  if ($('hJoke')) $('hJoke').onclick = openJokes;
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (el) {
     el.onclick = function () { go(el.dataset.go); };
   });
@@ -475,15 +482,29 @@ function renderGames() {
       '<button class="gcard g2" id="gMatch"><div><div class="em">🃏</div><h4>لعبة الذاكرة</h4><p>لمّ الأزواج بأقل حركات</p></div><div class="go">العب <svg style="width:13px;height:13px"><use href="#i-arrow"/></svg></div></button>' +
       '<button class="gcard g4 wide" id="gXO"><div class="em">❌</div><div class="l"><h4>إكس أو — تحدي اليوم</h4><p>٣ جولات ضد البوت، كل جولة تكسبها تذاكر</p></div><div class="go">العب</div></button>' +
     '</div>' +
+    '<div class="sec-title"><span class="dot"></span>ضحك وفرفشة<span class="more">من غير تذاكر</span></div>' +
+    '<div class="card tight" id="gJoke" style="display:flex;align-items:flex-start;gap:12px;cursor:pointer">' +
+      '<div style="font-size:22px;line-height:1.2">😄</div>' +
+      '<div style="flex:1"><div style="font-weight:600;font-size:13.5px;margin-bottom:4px">ضحكة النهاردة</div>' +
+      '<div class="muted" id="gJokeTxt" style="line-height:1.8">' + esc(jokeOfDay()) + '</div>' +
+      '<div class="go" style="margin-top:8px;color:var(--lime);font-weight:600;font-size:11.5px">هات غيرها</div></div>' +
+    '</div>' +
     '<div class="sec-title"><span class="dot"></span>ألعاب من غير نت</div>' +
-    '<div class="games"><button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
-    '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button></div>' +
-    '<div class="card tight" style="margin-top:14px"><div class="muted">ألعاب الأونلاين (العجلة، المعرفة، الذاكرة، إكس أو) بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '. ألعاب «من غير نت» للتسلية بس ومبتدّيش تذاكر.</div></div>';
+    '<div class="games">' +
+      '<button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
+      '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
+      '<button class="gcard g3" id="gRiddle"><div><div class="em">🧩</div><h4>فوازير</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
+      '<button class="gcard g4" id="gJokes"><div><div class="em">😂</div><h4>فرفشة</h4><p>بتشتغل أوفلاين — للتسلية</p></div></button>' +
+    '</div>' +
+    '<div class="card tight" style="margin-top:14px"><div class="muted">ألعاب الأونلاين (العجلة، المعرفة، الذاكرة، إكس أو) بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '. ألعاب «من غير نت» (خمّن الرقم، حساب سريع، فوازير، فرفشة) للتسلية بس ومبتدّيش تذاكر.</div></div>';
   $('gWheel').onclick = openWheel;
   $('gQuiz').onclick = openQuiz;
   $('gMatch').onclick = openMatch;
   if ($('gXO')) $('gXO').onclick = openXO;
   $('gGuess').onclick = openGuess; $('gMath').onclick = openMath2;
+  if ($('gRiddle')) $('gRiddle').onclick = openRiddle;
+  if ($('gJokes')) $('gJokes').onclick = openJokes;
+  if ($('gJoke')) $('gJoke').onclick = openJokes;
 }
 
 /* wheel */
@@ -531,8 +552,13 @@ function openWheel() {
 /* quiz */
 var QZ = null;
 function openQuiz() {
-  var pool = (window.QBANK || []).slice();
-  if (pool.length < 10) return toast('بنك الأسئلة مش متاح');
+  var all = (window.QBANK || []).slice();
+  if (all.length < 10) return toast('بنك الأسئلة مش متاح');
+  var fun = all.filter(function (q) { return q.c === 'fun'; });
+  var main = all.filter(function (q) { return q.c !== 'fun'; });
+  main.sort(function () { return Math.random() - 0.5; });
+  fun.sort(function () { return Math.random() - 0.5; });
+  var pool = main.slice(0, 7).concat(fun.slice(0, 3));
   pool.sort(function () { return Math.random() - 0.5; });
   QZ = { qs: pool.slice(0, 10), i: 0, score: 0, session: null, timer: null };
   api('fk_game_start', { p_token: S.token, p_game: 'quiz' }).then(function (r) {
@@ -653,14 +679,70 @@ function finishMatch() {
   }).catch(function (e) { toast(err(e)); });
 }
 
+/* فرفشة — jokes and riddles (offline, no tickets, no account data) */
+function jokeList() { return (window.JOKES || []); }
+function jokeOfDay() {
+  var j = jokeList();
+  if (!j.length) return 'الضحك مش متاح دلوقتي.';
+  var d = new Date();
+  var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  return j[day % j.length];
+}
+function openJokes() {
+  var j = jokeList();
+  if (!j.length) return toast('الضحك مش متاح دلوقتي');
+  var i = Math.floor(Math.random() * j.length);
+  sheet('<div class="sheet-h"><h3>فرفشة</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
+    '<div class="card tight" style="margin-bottom:12px"><div style="font-size:15px;line-height:1.9">' + esc(j[i]) + '</div></div>' +
+    '<button class="btn primary wide" id="jokeNext">واحدة تانية</button>' +
+    '<div class="hint center" style="margin-top:8px">ضحك للتسلية — مفيش تذاكر هنا</div>');
+  window.__fkClose = closeSheet;
+  $('jokeNext').onclick = openJokes;
+}
+
+function openRiddle() {
+  var all = (window.QBANK || []).filter(function (q) { return q.c === 'fun'; });
+  if (!all.length) return toast('الفوازير مش متاحة');
+  var q = all[Math.floor(Math.random() * all.length)];
+  var opts = q.o.map(function (t, i) { return { t: t, ok: i === 0 }; });
+  opts.sort(function () { return Math.random() - 0.5; });
+  var okIdx = opts.findIndex(function (o) { return o.ok; });
+  sheet('<div class="sheet-h"><h3>فزورة</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
+    '<div class="qtext">' + esc(q.q) + '</div>' +
+    opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + esc(o.t) + '</button>'; }).join('') +
+    '<div class="hint center" id="rHint" style="margin-top:8px">اختار إجابتك</div>' +
+    '<button class="btn primary wide" id="rNext" style="margin-top:10px;display:none">فزورة تانية</button>');
+  window.__fkClose = closeSheet;
+  var answered = false;
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b, i) {
+    b.onclick = function () {
+      if (answered) return;
+      answered = true;
+      Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (x, k) {
+        x.disabled = true;
+        if (k === okIdx) x.classList.add('ok');
+      });
+      if (i !== okIdx) b.classList.add('bad');
+      $('rHint').textContent = i === okIdx ? 'صح! عليك نور 😄' : 'الإجابة الصح اللي ملوّنة. الفزورة اللي جاية هتيجي.';
+      var n = $('rNext'); n.style.display = 'inline-flex';
+      n.onclick = openRiddle;
+    };
+  });
+}
+
 /* offline games (no tickets, no account data) */
 function renderOffline() {
   $('view').innerHTML =
     '<div class="offbar">مفيش نت دلوقتي. حسابك والمحفظة مش بيتحفظوا على الموبايل، فهتظهر أول ما النت يرجع. لحد ما يرجع العب ألعاب الأوفلاين (للتسلية، من غير تذاكر).</div>' +
-    '<div class="games"><button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>من ١ لـ ١٠٠</p></div></button>' +
-    '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>١٠ مسائل</p></div></button></div>' +
+    '<div class="games">' +
+      '<button class="gcard g1" id="gGuess"><div><div class="em">🔢</div><h4>خمّن الرقم</h4><p>من ١ لـ ١٠٠</p></div></button>' +
+      '<button class="gcard g2" id="gMath"><div><div class="em">➕</div><h4>حساب سريع</h4><p>١٠ مسائل</p></div></button>' +
+      '<button class="gcard g3" id="gRiddle"><div><div class="em">🧩</div><h4>فوازير</h4><p>أسئلة وضحك</p></div></button>' +
+      '<button class="gcard g4" id="gJokes"><div><div class="em">😂</div><h4>فرفشة</h4><p>ضحكة وواحدة تانية</p></div></button>' +
+    '</div>' +
     '<button class="btn primary wide" id="oRetry" style="margin-top:14px">جرّب النت تاني</button>';
   $('gGuess').onclick = openGuess; $('gMath').onclick = openMath2;
+  $('gRiddle').onclick = openRiddle; $('gJokes').onclick = openJokes;
   $('oRetry').onclick = function () { S.offline = false; if (S.token) loadMe(true); else render(); };
 }
 function openGuess() {
@@ -749,8 +831,10 @@ function xoPlay(i) {
     drawXO();
   }, 430);
 }
+var XOW = ['جولة ليك 💪 البوت بيقولك ماشي يا معلم', 'كسبت الجولة 😎 البوت بيسأل: إنت بتغش؟', 'جولة ليك، والبوت قرر ياخد بريك'];
+var XOL2 = ['جولة عليّا 😅 شد حيلك', 'البوت كسب الجولة وقال: مش وحش', 'جولة للبوت، بس متزعلش'];
 function xoRound(res) {
-  toast(res === 'win' ? 'جولة ليك 💪' : res === 'lose' ? 'جولة عليّا' : 'تعادل');
+  toast(res === 'win' ? XOW[Math.floor(Math.random() * XOW.length)] : res === 'lose' ? XOL2[Math.floor(Math.random() * XOL2.length)] : 'تعادل — ولا حد كسب');
   if (res === 'win') XO.wins++;
   XO.b = ['','','','','','','','',''];
   if (XO.round >= 3) return xoFinish();
