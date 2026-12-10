@@ -670,9 +670,9 @@ function xoPlay(i) {
       var v = l.map(function (k) { return b[k]; });
       if (pick < 0 && v.filter(function (x) { return x === 'X'; }).length === 2 && v.indexOf('') >= 0) pick = l[v.indexOf('')];
     });
-    if (pick < 0) {
+    if (pick < 0 || Math.random() < 0.35) {
       var free = b.map(function (c, k) { return c ? -1 : k; }).filter(function (k) { return k >= 0; });
-      pick = free[Math.floor(Math.random() * free.length)];
+      if (free.length) pick = free[Math.floor(Math.random() * free.length)];
     }
     b[pick] = 'O';
     XO.busy = false;
@@ -699,7 +699,7 @@ function xoFinish() {
         '<div class="sheet-h"><h3>خلصت التلات جولات</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
         '<div class="center" style="padding:8px 0 16px"><div style="font-size:44px">' + (wins >= 2 ? '🏆' : '🎮') + '</div>' +
         '<div style="font-size:20px;font-weight:700;margin-top:6px">كسبت ' + wins + ' من ٣</div>' +
-        '<div class="muted">' + (r.tickets > 0 ? 'خدت ' + nf(r.tickets) + ' تذكرة' : 'وصلت سقف تذاكر الألعاب النهاردة') + '</div></div>' +
+        '<div class="muted">' + (r.tickets > 0 ? 'خدت ' + nf(r.tickets) + ' تذكرة' : (r.capped ? 'وصلت سقف تذاكر الألعاب النهاردة' : 'مكسبتش جولة النهاردة — جرّب تاني بعد شوية')) + '</div></div>' +
         '<button class="btn primary wide" onclick="__fkClose()">تمام</button>'
       );
       window.__fkClose = closeSheet;
