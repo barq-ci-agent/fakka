@@ -256,3 +256,5 @@ input,select{font-family:inherit;font-size:inherit}
   border:1px solid var(--line);color:var(--mut);font-family:inherit}
 .amt-chip:active{background:rgba(201,242,76,.14);color:var(--lime)}
 @media(max-width:380px){.intro-em{font-size:46px}.xocell{font-size:26px}}
+.card{overflow:hidden}
+#refInput{font-variant-numeric:tabular-nums;letter-spacing:.5px}
