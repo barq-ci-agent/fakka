@@ -644,7 +644,7 @@ function drawXO() {
     '<div class="xogrid" id="xog">' + XO.b.map(function (c, i) {
       return '<button class="xocell ' + (c === 'X' ? 'x' : c === 'O' ? 'o' : '') + '" data-i="' + i + '">' + c + '</button>';
     }).join('') + '</div>' +
-    '<div class="hint center" style="margin-top:12px">انت X. كل جولة تكسبها = تذاكر. ٣ جولات وبعدها بنحسب.</div>'
+    '<div class="hint center" style="margin-top:12px">دورك — دوس على أي مربع فاضي. انت X، وكل جولة تكسبها = تذاكر.</div>'
   );
   window.__fkQuitX = function () { XO = null; closeSheet(); };
   Array.prototype.forEach.call(document.querySelectorAll('.xocell'), function (el) {
@@ -790,7 +790,7 @@ function renderMe() {
 
     '<div class="card" style="margin-top:12px">' +
       '<div style="font-weight:600;margin-bottom:6px">كود الدعوة</div>' +
-      '<div class="muted" style="margin-bottom:10px">كل صاحبك يسجل بكودك، تاخد <b style="color:var(--lime)">٥٠٠ نقطة</b> على طول، وهو بياخد ١٠٠ تذكرة ترحيب.</div>' +
+      '<div class="muted" style="margin-bottom:10px">صاحبك يسجل بكودك ويكمّل أول مهمة أو عرض، وتاخد <b style="color:var(--lime)">٥٠٠ نقطة</b>. هو بياخد ١٠٠ تذكرة ترحيب على طول. بحد أقصى ٥ دعوات في اليوم.</div>' +
       '<div style="display:flex;gap:8px;align-items:stretch"><input id="refInput" value="' + esc(u.ref) + '" readonly style="flex:1 1 auto;min-width:0;width:100%;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt)">' +
       '<button class="btn ghost" id="copyRef" style="flex:0 0 auto;white-space:nowrap"><svg><use href="#i-copy"/></svg>كوبي</button></div>' +
       '<button class="btn ghost wide" id="shareRef" style="margin-top:10px">ابعت اللينك لصاحبك</button>' +
@@ -832,7 +832,7 @@ function inviteSheet() {
     '<div class="sheet-h"><h3>اعزم صاحبك</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
     '<div class="center" style="padding:6px 0 10px"><div style="font-size:40px">🤝</div>' +
     '<div style="font-weight:600;margin-top:8px">كودك: ' + esc(u.ref) + '</div>' +
-    '<div class="muted" style="margin-top:6px;line-height:1.8">تاخد <b style="color:var(--lime)">٥٠٠ نقطة</b> أول ما صاحبك يسجل بكودك.<br>صاحبك بياخد ١٠٠ تذكرة ترحيب. عندك ' + nf(u.invites) + ' دعوة لحد دلوقتي.</div></div>' +
+    '<div class="muted" style="margin-top:6px;line-height:1.8">تاخد <b style="color:var(--lime)">٥٠٠ نقطة</b> بعد ما صاحبك يسجل بكودك ويكمّل أول مهمة أو عرض.<br>صاحبك بياخد ١٠٠ تذكرة ترحيب على طول. بحد أقصى ٥ دعوات في اليوم.<br>عندك ' + nf(u.invites) + ' دعوة اتحسبت لحد دلوقتي.</div></div>' +
     '<button class="btn primary wide" id="iShare">ابعت الكود لصاحبك</button>' +
     '<button class="btn ghost wide" onclick="__fkClose()" style="margin-top:8px">تمام</button>'
   );
