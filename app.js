@@ -170,6 +170,7 @@ function renderAuth() {
     }).then(function () {
       S.ref = null;
       go('home');
+      if (reg) showIntro(0); else maybeIntro();
       toast(reg ? 'الحساب اتفعّل، يلا نبدأ' : 'أهلاً بيك تاني');
     }).catch(function (e) { toast(err(e)); })
       .then(function () { b.disabled = false; b.textContent = reg ? 'إنشاء الحساب' : 'دخول'; });
@@ -188,6 +189,45 @@ function loadMe(showToast) {
       toast(err(e)); render();
     } else if (showToast) toast(err(e));
   });
+}
+
+/* ---------- first-run intro ---------- */
+var INTRO_KEY = 'fk_intro_v1';
+function maybeIntro() {
+  var done = false;
+  try { done = localStorage.getItem(INTRO_KEY) === '1'; } catch (e) {}
+  if (!done) showIntro(0);
+}
+function showIntro(step) {
+  var steps = [
+    { em: '🎟️', t: 'تيكيت', d: 'من الفيديوهات والألعاب والعجلة بتاخد تذاكر. التذاكر بتتستخدم جوه التطبيق بس — مش فلوس.' },
+    { em: '⭐', t: 'نقطة', d: 'المهام والعروض بتدّي نقاط. النقطة هي اللي بتتحول فلوس، وبتنزل رصيدك على طول.' },
+    { em: '💸', t: 'فلوس', d: 'لما توصل للحد الأدنى تطلب سحب على فودافون كاش. الإدارة بتراجع الطلب وبتحوّل على رقمك.' }
+  ];
+  var s = steps[step];
+  var dots = steps.map(function (_, i) {
+    return '<i style="width:' + (i === step ? 18 : 6) + 'px;height:6px;border-radius:99px;display:inline-block;margin:0 3px;background:' + (i === step ? 'var(--lime)' : 'rgba(255,255,255,.18)') + '"></i>';
+  }).join('');
+  sheet(
+    '<div class="sheet-h"><h3>' + (step === 0 ? 'أهلاً بيك في فكة' : 'خطوة ' + (step + 1) + ' من ٣') + '</h3>' +
+      '<button class="icon-btn" onclick="__fkSkip()"><svg><use href="#i-close"/></svg></button></div>' +
+    '<div class="center" style="padding:12px 0 4px">' +
+      '<div class="intro-em">' + s.em + '</div>' +
+      '<div class="intro-t">' + s.t + '</div>' +
+      '<div class="muted" style="max-width:310px;margin:10px auto 0;line-height:1.9">' + s.d + '</div>' +
+    '</div>' +
+    '<div class="center" style="margin:18px 0 12px">' + dots + '</div>' +
+    '<button class="btn primary wide" id="iNext">' + (step === 2 ? 'يلا نبدأ' : 'اللي بعده') + '</button>' +
+    '<button class="btn ghost wide" id="iSkip" style="margin-top:8px">تخطي</button>'
+  );
+  window.__fkSkip = introDone;
+  $('iNext').onclick = function () { if (step === 2) introDone(); else showIntro(step + 1); };
+  $('iSkip').onclick = introDone;
+}
+function introDone() {
+  try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {}
+  closeSheet();
+  render();
 }
 
 /* ---------- home ---------- */
@@ -413,11 +453,13 @@ function renderGames() {
       '<button class="gcard g3 wide" id="gWheel"><div class="em">🎡</div><div class="l"><h4>عجلة الحظ</h4><p>لف واخد تذاكر — ' + Math.max(0, cap - spins) + ' لفات فاضلة النهاردة</p></div><div class="go">يلا</div></button>' +
       '<button class="gcard g1" id="gQuiz"><div><div class="em">🧠</div><h4>تحدي المعرفة</h4><p>١٠ أسئلة — كل إجابة صح تذاكر</p></div><div class="go">العب <svg style="width:13px;height:13px"><use href="#i-arrow"/></svg></div></button>' +
       '<button class="gcard g2" id="gMatch"><div><div class="em">🃏</div><h4>لعبة الذاكرة</h4><p>لمّ الأزواج بأقل حركات</p></div><div class="go">العب <svg style="width:13px;height:13px"><use href="#i-arrow"/></svg></div></button>' +
+      '<button class="gcard g4 wide" id="gXO"><div class="em">❌</div><div class="l"><h4>إكس أو — تحدي اليوم</h4><p>٣ جولات ضد البوت، كل جولة تكسبها تذاكر</p></div><div class="go">العب</div></button>' +
     '</div>' +
     '<div class="card tight" style="margin-top:14px"><div class="muted">كل الألعاب بتدّي <b>تذاكر</b> — مش نقاط فلوس. سقف التذاكر من الألعاب ' + nf(S.me.cfg.game.games_daily_tickets) + ' في اليوم، وجمعت النهاردة ' + nf(S.me.today.game_tickets || 0) + '.</div></div>';
   $('gWheel').onclick = openWheel;
   $('gQuiz').onclick = openQuiz;
   $('gMatch').onclick = openMatch;
+  if ($('gXO')) $('gXO').onclick = openXO;
 }
 
 /* wheel */
@@ -587,6 +629,85 @@ function finishMatch() {
   }).catch(function (e) { toast(err(e)); });
 }
 
+/* xo */
+var XO = null;
+var XOL = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function openXO() {
+  XO = { b: ['','','','','','','','',''], round: 1, wins: 0, session: null, busy: false, t0: Date.now() };
+  api('fk_game_start', { p_token: S.token, p_game: 'xo' }).then(function (r) { XO.session = r.session; drawXO(); })
+    .catch(function (e) { toast(err(e)); });
+}
+function drawXO() {
+  sheet(
+    '<div class="sheet-h"><h3>إكس أو — تحدي اليوم</h3><button class="icon-btn" onclick="__fkQuitX()"><svg><use href="#i-close"/></svg></button></div>' +
+    '<div class="qhead"><span>الجولة ' + XO.round + ' من ٣</span><span>كسبت ' + XO.wins + '</span></div>' +
+    '<div class="xogrid" id="xog">' + XO.b.map(function (c, i) {
+      return '<button class="xocell ' + (c === 'X' ? 'x' : c === 'O' ? 'o' : '') + '" data-i="' + i + '">' + c + '</button>';
+    }).join('') + '</div>' +
+    '<div class="hint center" style="margin-top:12px">انت X. كل جولة تكسبها = تذاكر. ٣ جولات وبعدها بنحسب.</div>'
+  );
+  window.__fkQuitX = function () { XO = null; closeSheet(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.xocell'), function (el) {
+    el.onclick = function () { xoPlay(Number(el.dataset.i)); };
+  });
+}
+function xoWin(b, p) {
+  return XOL.some(function (l) { return b[l[0]] === p && b[l[1]] === p && b[l[2]] === p; });
+}
+function xoPlay(i) {
+  if (!XO || XO.busy || XO.b[i]) return;
+  XO.b[i] = 'X';
+  if (xoWin(XO.b, 'X')) return xoRound('win');
+  if (XO.b.every(function (c) { return c; })) return xoRound('draw');
+  XO.busy = true; drawXO();
+  setTimeout(function () {
+    var b = XO.b, pick = -1;
+    XOL.forEach(function (l) {
+      var v = l.map(function (k) { return b[k]; });
+      if (pick < 0 && v.filter(function (x) { return x === 'O'; }).length === 2 && v.indexOf('') >= 0) pick = l[v.indexOf('')];
+    });
+    if (pick < 0) XOL.forEach(function (l) {
+      var v = l.map(function (k) { return b[k]; });
+      if (pick < 0 && v.filter(function (x) { return x === 'X'; }).length === 2 && v.indexOf('') >= 0) pick = l[v.indexOf('')];
+    });
+    if (pick < 0) {
+      var free = b.map(function (c, k) { return c ? -1 : k; }).filter(function (k) { return k >= 0; });
+      pick = free[Math.floor(Math.random() * free.length)];
+    }
+    b[pick] = 'O';
+    XO.busy = false;
+    if (xoWin(b, 'O')) return xoRound('lose');
+    if (b.every(function (c) { return c; })) return xoRound('draw');
+    drawXO();
+  }, 430);
+}
+function xoRound(res) {
+  toast(res === 'win' ? 'جولة ليك 💪' : res === 'lose' ? 'جولة عليّا' : 'تعادل');
+  if (res === 'win') XO.wins++;
+  XO.b = ['','','','','','','','',''];
+  if (XO.round >= 3) return xoFinish();
+  XO.round++;
+  drawXO();
+}
+function xoFinish() {
+  var wins = XO.wins, session = XO.session, t0 = XO.t0;
+  XO = null;
+  var wait = Math.max(0, 26000 - (Date.now() - t0));
+  setTimeout(function () {
+    api('fk_game_end', { p_token: S.token, p_session: session, p_score: wins }).then(function (r) {
+      sheet(
+        '<div class="sheet-h"><h3>خلصت التلات جولات</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
+        '<div class="center" style="padding:8px 0 16px"><div style="font-size:44px">' + (wins >= 2 ? '🏆' : '🎮') + '</div>' +
+        '<div style="font-size:20px;font-weight:700;margin-top:6px">كسبت ' + wins + ' من ٣</div>' +
+        '<div class="muted">' + (r.tickets > 0 ? 'خدت ' + nf(r.tickets) + ' تذكرة' : 'وصلت سقف تذاكر الألعاب النهاردة') + '</div></div>' +
+        '<button class="btn primary wide" onclick="__fkClose()">تمام</button>'
+      );
+      window.__fkClose = closeSheet;
+      loadMe(false);
+    }).catch(function (e) { toast(err(e)); });
+  }, wait);
+}
+
 /* ---------- wallet ---------- */
 function renderWallet() {
   var u = S.me.user, m = money();
@@ -604,6 +725,11 @@ function renderWallet() {
     '<div class="sec-title"><span class="dot"></span>اسحب على فودافون كاش</div>' +
     '<div class="card">' +
       '<div class="field"><label>المبلغ بالنقاط</label><input id="wPoints" inputmode="numeric" placeholder="' + nf(m.min_points) + '" value="' + (canWithdraw ? u.points : '') + '"></div>' +
+      '<div class="amt-chips">' +
+        '<button class="amt-chip" data-amt="' + Number(m.min_points) + '">الحد الأدنى ' + nf(m.min_points) + '</button>' +
+        '<button class="amt-chip" data-amt="' + Number(m.min_points) * 2 + '">' + nf(Number(m.min_points) * 2) + '</button>' +
+        '<button class="amt-chip" data-amt="' + Number(u.points) + '">كل الرصيد</button>' +
+      '</div>' +
       '<div class="field"><label>رقم فودافون كاش</label><input id="wPhone" inputmode="numeric" placeholder="01xxxxxxxxx" value="' + esc(u.phone || '') + '"></div>' +
       '<div class="field"><label>طريقة التحويل</label><select id="wMethod"><option value="vodafone">فودافون كاش</option><option value="instapay">إنستا باي</option></select></div>' +
       '<button class="btn primary wide" id="wGo">اطلب سحب</button>' +
@@ -612,7 +738,7 @@ function renderWallet() {
 
     '<div class="sec-title"><span class="dot"></span>طلباتي</div>' +
     '<div class="card tight">' + (wd.length ? wd.map(function (w) {
-      var lbl = { pending: 'معلّق', paid: 'اتحوّل', rejected: 'مرفوض', cancelled: 'ملغي' }[w.status] || w.status;
+      var lbl = { pending: 'قيد المراجعة', paid: 'تم التحويل', rejected: 'مرفوض', cancelled: 'ملغي' }[w.status] || w.status;
       return '<div class="wd-item"><span class="badge ' + w.status + '">' + lbl + '</span>' +
         '<span style="flex:1">' + nf(w.points) + ' نقطة</span><b>' + nf(w.egp) + ' ج</b>' +
         '<span class="muted">' + (w.created || '').slice(0, 10) + '</span></div>';
@@ -620,12 +746,21 @@ function renderWallet() {
 
     '<div class="sec-title"><span class="dot"></span>آخر الحركات</div>' +
     '<div class="card tight">' + ((S.me.ledger || []).length ? S.me.ledger.map(function (l) {
-      var t = { 'daily': 'بونص يومي', 'wheel': 'عجلة الحظ', 'invite': 'دعوة صاحب', 'withdraw_hold': 'طلب سحب', 'withdraw_refund': 'استرجاع نقاط', 'withdraw_paid': 'تحويل تم', 'admin_grant': 'إضافة من الإدارة' }[l.kind] || (l.kind.indexOf('task:') === 0 ? 'مهمة' : l.kind.indexOf('game:') === 0 ? 'لعبة' : l.kind);
+      var t = { 'daily': 'بونص يومي', 'wheel': 'عجلة الحظ', 'invite': 'دعوة صاحب', 'welcome': 'بونص ترحيب', 'withdraw_hold': 'طلب سحب', 'withdraw_refund': 'استرجاع نقاط', 'withdraw_paid': 'تحويل تم', 'admin_grant': 'إضافة من الإدارة' }[l.kind] || (l.kind.indexOf('task:') === 0 ? 'مهمة' : l.kind.indexOf('game:') === 0 ? 'لعبة' : l.kind);
       var amt = l.p ? (l.p > 0 ? '+' + nf(l.p) + ' نقطة' : nf(l.p) + ' نقطة') : (l.t > 0 ? '+' + nf(l.t) + ' تذكرة' : '');
       return '<div class="wd-item"><span style="flex:1">' + esc(t) + '</span><b style="color:' + (l.p < 0 ? 'var(--rose)' : 'var(--txt)') + '">' + amt + '</b>' +
         '<span class="muted">' + (l.at || '').slice(5, 16).replace('T', ' ') + '</span></div>';
     }).join('') : '<div class="empty">لسه مفيش حركات</div>') + '</div>';
 
+  Array.prototype.forEach.call(document.querySelectorAll('.amt-chip'), function (c) {
+    c.onclick = function () { $('wPoints').value = nf(Number(c.dataset.amt)); };
+  });
+  if (!canWithdraw) {
+    var wb = $('wGo');
+    wb.textContent = 'لسه فاضل ' + nf(Number(m.min_points) - Number(u.points)) + ' نقطة';
+    wb.disabled = true;
+    wb.style.opacity = '.55';
+  }
   $('wGo').onclick = function () {
     var pts = Number($('wPoints').value.replace(/[^\d]/g, ''));
     var ph = $('wPhone').value.trim();
@@ -655,7 +790,7 @@ function renderMe() {
 
     '<div class="card" style="margin-top:12px">' +
       '<div style="font-weight:600;margin-bottom:6px">كود الدعوة</div>' +
-      '<div class="muted" style="margin-bottom:10px">كل صاحبك يخلّص أول مهمة، تاخد تذاكر.</div>' +
+      '<div class="muted" style="margin-bottom:10px">كل صاحبك يسجل بكودك، تاخد <b style="color:var(--lime)">٥٠٠ نقطة</b> على طول، وهو بياخد ١٠٠ تذكرة ترحيب.</div>' +
       '<div style="display:flex;gap:8px"><input id="refInput" value="' + esc(u.ref) + '" readonly style="flex:1;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt)">' +
       '<button class="btn ghost" id="copyRef"><svg><use href="#i-copy"/></svg>كوبي</button></div>' +
       '<button class="btn ghost wide" id="shareRef" style="margin-top:10px">ابعت اللينك لصاحبك</button>' +
@@ -666,6 +801,7 @@ function renderMe() {
       '<div class="muted" style="line-height:1.9">• النقاط بتيجي من المهام، وهي اللي بتتحول فلوس.<br>• التذاكر بتيجي من الفيديوهات والألعاب، وتتستخدم جوه التطبيق بس.<br>• السحب على فودافون كاش بعد ٢٤ ساعة من فتح الحساب وبعد أول مهمة.<br>• أي محاولة تلاعب = وقف الحساب.</div>' +
     '</div>' +
 
+    '<button class="btn ghost wide" id="howBtn" style="margin-top:12px">إزاي فكة بتشتغل؟ (تيكيت ← نقطة ← فلوس)</button>' +
     '<button class="btn ghost wide" id="installBtn" style="margin-top:12px;display:none">ثبّت فكة على الشاشة</button>' +
     '<button class="btn ghost wide" id="logout" style="margin-top:12px;color:var(--rose)">خروج</button>' +
     '<div class="center muted" style="margin-top:16px;font-size:11px">فكة — نسخة تجريبية ١.٠</div>';
@@ -680,6 +816,7 @@ function renderMe() {
     if (navigator.share) navigator.share({ text: txt, url: link }).catch(function () {});
     else { navigator.clipboard && navigator.clipboard.writeText(txt + ' ' + link); toast('اللينك اتنسخ'); }
   };
+  $('howBtn').onclick = function () { showIntro(0); };
   if (S.installEvt) $('installBtn').style.display = 'block';
   $('installBtn').onclick = function () { if (S.installEvt) S.installEvt.prompt(); };
   $('logout').onclick = function () {
@@ -693,12 +830,20 @@ function inviteSheet() {
   var u = S.me.user;
   sheet(
     '<div class="sheet-h"><h3>اعزم صاحبك</h3><button class="icon-btn" onclick="__fkClose()"><svg><use href="#i-close"/></svg></button></div>' +
-    '<div class="center" style="padding:6px 0 14px"><div style="font-size:40px">🤝</div>' +
+    '<div class="center" style="padding:6px 0 10px"><div style="font-size:40px">🤝</div>' +
     '<div style="font-weight:600;margin-top:8px">كودك: ' + esc(u.ref) + '</div>' +
-    '<div class="muted" style="margin-top:4px">تاخد تذاكر لما صاحبك يخلّص أول مهمة</div></div>' +
-    '<button class="btn primary wide" onclick="__fkClose()">تمام</button>'
+    '<div class="muted" style="margin-top:6px;line-height:1.8">تاخد <b style="color:var(--lime)">٥٠٠ نقطة</b> أول ما صاحبك يسجل بكودك.<br>صاحبك بياخد ١٠٠ تذكرة ترحيب. عندك ' + nf(u.invites) + ' دعوة لحد دلوقتي.</div></div>' +
+    '<button class="btn primary wide" id="iShare">ابعت الكود لصاحبك</button>' +
+    '<button class="btn ghost wide" onclick="__fkClose()" style="margin-top:8px">تمام</button>'
   );
   window.__fkClose = closeSheet;
+  $('iShare').onclick = function () {
+    var link = location.origin + location.pathname + '#/join/' + u.ref;
+    var txt = 'جرّب فكة: مهام بسيطة وفلوس على فودافون كاش. كود الدعوة ' + u.ref;
+    if (navigator.share) navigator.share({ text: txt, url: link }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + link).then(function () { toast('اللينك اتنسخ'); });
+    else toast('كودك: ' + u.ref);
+  };
 }
 
 /* ---------- boot ---------- */
