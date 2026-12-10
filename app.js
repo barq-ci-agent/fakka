@@ -1,4 +1,4 @@
-/* لعب وضحك — Gawlatek app */
+/* Roundora app */
 (function () {
 'use strict';
 
@@ -153,7 +153,7 @@ function renderAuth() {
   var refTxt = S.ref ? '<div class="hint" style="color:var(--lime)">داخل بكود دعوة: ' + esc(S.ref) + '</div>' : '';
   $('view').innerHTML =
     '<div class="card" style="margin-top:18px">' +
-      '<div style="font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:4px">' + (reg ? 'افتح حساب لعب وضحك' : 'أهلاً بيك في لعب وضحك') + '</div>' +
+      '<div style="font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:4px">' + (reg ? 'افتح حساب راوندورا' : 'أهلاً بيك في راوندورا') + '</div>' +
       '<div class="muted" style="margin-bottom:16px">' + (reg ? 'اسم وكلمة سر وبس. من غير إيميل ولا بيانات.' : 'سجّل دخولك وكمّل جمع النقاط.') + '</div>' +
       '<div class="field"><label>اسم المستخدم</label><input id="aUser" autocomplete="username" placeholder="مثال: ahmed_95" inputmode="latin"></div>' +
       '<div class="field"><label>كلمة السر</label><input id="aPass" type="password" autocomplete="' + (reg ? 'new-password' : 'current-password') + '" placeholder="٦ حروف على الأقل"></div>' +
@@ -164,11 +164,11 @@ function renderAuth() {
     '</div>' +
     '<div class="card tight" style="margin-top:14px">' +
       '<div style="display:flex;gap:12px;align-items:flex-start"><div class="tile offer" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(201,242,76,.12);color:var(--lime)"><svg style="width:19px;height:19px"><use href="#i-bolt"/></svg></div>' +
-      '<div><div style="font-weight:600;font-size:14px">إزاي لعب وضحك بيشتغل؟</div><div class="muted" style="margin-top:3px">مهام → نقاط → سحب على فودافون كاش. الفيديوهات والألعاب بتدّي تذاكر تستخدمها جوه التطبيق.</div></div></div>' +
+      '<div><div style="font-weight:600;font-size:14px">إزاي راوندورا بيشتغل؟</div><div class="muted" style="margin-top:3px">مهام → نقاط → سحب على فودافون كاش. الفيديوهات والألعاب بتدّي تذاكر تستخدمها جوه التطبيق.</div></div></div>' +
     '</div>' +
     '<a class="card fade dlcard" href="https://barq-ci-agent.github.io/fakka/fakka.apk" download style="margin-top:14px">' +
       '<div class="dlic"><svg style="width:20px;height:20px"><use href="#i-bolt"/></svg></div>' +
-      '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق لعب وضحك</div>' +
+      '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق راوندورا</div>' +
       '<div class="muted">ثبّته على الموبايل وافتحه من غير متصفح</div></div>' +
       '<span class="btn primary sm">حمّل التطبيق</span>' +
     '</a>';
@@ -231,7 +231,7 @@ function showIntro(step) {
     return '<i style="width:' + (i === step ? 18 : 6) + 'px;height:6px;border-radius:99px;display:inline-block;margin:0 3px;background:' + (i === step ? 'var(--lime)' : 'rgba(255,255,255,.18)') + '"></i>';
   }).join('');
   sheet(
-    '<div class="sheet-h"><h3>' + (step === 0 ? 'أهلاً بيك في لعب وضحك' : 'خطوة ' + (step + 1) + ' من ٣') + '</h3>' +
+    '<div class="sheet-h"><h3>' + (step === 0 ? 'أهلاً بيك في راوندورا' : 'خطوة ' + (step + 1) + ' من ٣') + '</h3>' +
       '<button class="icon-btn" onclick="__fkSkip()"><svg><use href="#i-close"/></svg></button></div>' +
     '<div class="center" style="padding:12px 0 4px">' +
       '<div class="intro-em">' + s.em + '</div>' +
@@ -310,7 +310,7 @@ function renderHome() {
 
     '<a class="card fade dlcard" href="https://barq-ci-agent.github.io/fakka/fakka.apk" download>' +
       '<div class="dlic"><svg style="width:20px;height:20px"><use href="#i-bolt"/></svg></div>' +
-      '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق لعب وضحك</div>' +
+      '<div style="flex:1"><div style="font-weight:600;font-size:14px">حمّل تطبيق راوندورا</div>' +
       '<div class="muted">ثبّته على الموبايل وافتحه من غير متصفح</div></div>' +
       '<span class="btn primary sm">حمّل التطبيق</span>' +
     '</a>' +
@@ -968,10 +968,10 @@ function renderMe() {
       '<div class="muted" style="line-height:1.9">• النقاط بتيجي من المهام، وهي اللي بتتحول فلوس.<br>• التذاكر بتيجي من الفيديوهات والألعاب، وتتستخدم جوه التطبيق بس.<br>• السحب على فودافون كاش بعد ٢٤ ساعة من فتح الحساب وبعد أول مهمة.<br>• أي محاولة تلاعب = وقف الحساب.</div>' +
     '</div>' +
 
-    '<button class="btn ghost wide" id="howBtn" style="margin-top:12px">إزاي لعب وضحك بيشتغل؟ (تيكيت ← نقطة ← فلوس)</button>' +
-    '<button class="btn ghost wide" id="installBtn" style="margin-top:12px;display:none">ثبّت لعب وضحك على الشاشة</button>' +
+    '<button class="btn ghost wide" id="howBtn" style="margin-top:12px">إزاي راوندورا بيشتغل؟ (تيكيت ← نقطة ← فلوس)</button>' +
+    '<button class="btn ghost wide" id="installBtn" style="margin-top:12px;display:none">ثبّت راوندورا على الشاشة</button>' +
     '<button class="btn ghost wide" id="logout" style="margin-top:12px;color:var(--rose)">خروج</button>' +
-    '<div class="center muted" style="margin-top:16px;font-size:11px">لعب وضحك — نسخة تجريبية ١.٠</div>';
+    '<div class="center muted" style="margin-top:16px;font-size:11px">راوندورا — نسخة تجريبية ١.٠</div>';
 
   $('copyRef').onclick = function () {
     var v = $('refInput').value;
@@ -979,7 +979,7 @@ function renderMe() {
     else { $('refInput').select(); document.execCommand('copy'); toast('اتنسخ'); }
   };
   $('shareRef').onclick = function () {
-    var txt = 'جرّب لعب وضحك: ألعاب وتحديات وضحك مع أصحابك. كود الدعوة ' + u.ref;
+    var txt = 'جرّب راوندورا: ألعاب وتحديات وضحك مع أصحابك. كود الدعوة ' + u.ref;
     if (navigator.share) navigator.share({ text: txt, url: link }).catch(function () {});
     else { navigator.clipboard && navigator.clipboard.writeText(txt + ' ' + link); toast('اللينك اتنسخ'); }
   };
@@ -1006,7 +1006,7 @@ function inviteSheet() {
   window.__fkClose = closeSheet;
   $('iShare').onclick = function () {
     var link = location.origin + location.pathname + '#/join/' + u.ref;
-    var txt = 'جرّب لعب وضحك: ألعاب وتحديات وضحك مع أصحابك. كود الدعوة ' + u.ref;
+    var txt = 'جرّب راوندورا: ألعاب وتحديات وضحك مع أصحابك. كود الدعوة ' + u.ref;
     if (navigator.share) navigator.share({ text: txt, url: link }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + link).then(function () { toast('اللينك اتنسخ'); });
     else toast('كودك: ' + u.ref);
